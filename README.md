@@ -174,6 +174,7 @@ mlvscan --schema-version
 | `--fail-on`, `-f` | Return `1` at or above `Low`, `Medium`, `High`, or `Critical` severity. |
 | `--verbose`, `-v` | Include advanced diagnostics. |
 | `--scan-mode` | Use `standard` (default), `retry`, or `deep` analysis. |
+| `--ml-features` | Add the research-only `mlFeatures` vector to `--format schema` output. It does not change the verdict. |
 | `--help`, `-h` | Show command help. |
 | `--version` | Show the CLI version. |
 

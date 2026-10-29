@@ -53,6 +53,10 @@ var scanModeOption = new Option<string>(
     () => "standard",
     "Analysis mode: standard (default), retry (deep on bounded work), or deep (all scans)");
 
+var mlFeaturesOption = new Option<bool>(
+    "--ml-features",
+    "Include the optional machine-learning feature vector (mlFeatures) in --format schema output");
+
 var rootCommand = new RootCommand("MLVScan CLI - Scan .NET mod assemblies during development and CI");
 rootCommand.Add(assemblyPathArgument);
 rootCommand.Add(formatOption);
@@ -61,16 +65,18 @@ rootCommand.Add(failOnOption);
 rootCommand.Add(failOnDispositionOption);
 rootCommand.Add(verboseOption);
 rootCommand.Add(scanModeOption);
+rootCommand.Add(mlFeaturesOption);
 
 rootCommand.SetHandler(
-    (FileInfo assemblyPath, string format, bool json, string? failOn, string? failOnDisposition, bool verbose, string scanMode) =>
+    (FileInfo assemblyPath, string format, bool json, string? failOn, string? failOnDisposition, bool verbose, string scanMode,
+        bool mlFeatures) =>
     {
         if (json && format == "console")
         {
             format = "json";
         }
 
-        var exitCode = ScanAssembly(assemblyPath, format, failOn, failOnDisposition, verbose, scanMode);
+        var exitCode = ScanAssembly(assemblyPath, format, failOn, failOnDisposition, verbose, scanMode, mlFeatures);
         Environment.Exit(exitCode);
     },
     assemblyPathArgument,
@@ -79,7 +85,8 @@ rootCommand.SetHandler(
     failOnOption,
     failOnDispositionOption,
     verboseOption,
-    scanModeOption);
+    scanModeOption,
+    mlFeaturesOption);
 
 return await rootCommand.InvokeAsync(args);
 
@@ -89,7 +96,8 @@ static int ScanAssembly(
     string? failOn,
     string? failOnDisposition,
     bool verbose,
-    string scanMode)
+    string scanMode,
+    bool mlFeatures = false)
 {
     if (!string.Equals(scanMode, "standard", StringComparison.OrdinalIgnoreCase) &&
         !string.Equals(scanMode, "retry", StringComparison.OrdinalIgnoreCase) &&
@@ -127,6 +135,7 @@ static int ScanAssembly(
             options.ScanMode = "deep";
         }
         options.PlatformVersion = GetCliVersion();
+        options.IncludeMlFeatures = mlFeatures;
 
         var schemaResult = ScanResultMapper.ToDto(findings, assemblyPath.Name, assemblyBytes, options);
         var findingPairs = findings
