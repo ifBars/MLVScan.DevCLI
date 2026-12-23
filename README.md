@@ -112,9 +112,10 @@ blocking recommendation. Automation that follows that recommendation should cons
 not changed.
 
 Incomplete scans that need manual review (`ManualReviewRequired`) also meet the
-`Suspicious` threshold. Files that are not managed .NET code, such as native DLLs,
-are reported as `NotApplicable` and return `0` whatever threshold you set. That is
-not a clean verdict: the CLI did not analyze what the file does.
+`Suspicious` threshold. That includes unsupported files such as ELF binaries. Native PE
+files, such as native DLLs, and macOS AppleDouble sidecars are reported as
+`NotApplicable` and return `0` whatever threshold you set. That is not a clean
+verdict: the CLI did not analyze what the file does.
 
 For workflows that use finding severity, `--fail-on High` fails on `High` or
 `Critical` findings.
