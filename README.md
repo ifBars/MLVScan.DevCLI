@@ -77,7 +77,8 @@ Use the schema format for scripts and CI:
 mlvscan MyMod.dll --format schema > scan-results.json
 ```
 
-The report includes `disposition`, `threatFamilies`, `findings`, and scan metadata.
+The report includes `disposition`, `analysisCompleteness`, `threatFamilies`,
+`findings`, and scan metadata.
 The legacy JSON format remains available with `--format json` or `--json`.
 
 ### Deeper analysis
@@ -109,6 +110,12 @@ This classification threshold also fails for advisory `Suspicious` results, even
 blocking recommendation. Automation that follows that recommendation should consume
 `disposition.blockingRecommended` from `--format schema` instead. Exit semantics have
 not changed.
+
+Incomplete scans that need manual review (`ManualReviewRequired`) also meet the
+`Suspicious` threshold. That includes unsupported files such as ELF binaries. Native PE
+files, such as native DLLs, and macOS AppleDouble sidecars are reported as
+`NotApplicable` and return `0` whatever threshold you set. That is not a clean
+verdict: the CLI did not analyze what the file does.
 
 For workflows that use finding severity, `--fail-on High` fails on `High` or
 `Critical` findings.
